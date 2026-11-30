@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
 <title>カブトレティア</title>
+<!-- El's Game Center: access and play-start analytics only -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PD1WJ5QZM0"></script>
+<script id="els-kabutoretia-analytics">
+window.dataLayer=window.dataLayer||[];
+function gtag(){window.dataLayer.push(arguments);}
+(function(){
+ function cleanUrl(value){try{const u=new URL(value);return /^https?:$/.test(u.protocol)?u.origin+u.pathname:'';}catch(e){return '';}}
+ gtag('js',new Date());
+ gtag('set',{page_location:cleanUrl(location.href),page_referrer:cleanUrl(document.referrer)});
+ gtag('config','G-PD1WJ5QZM0',{allow_google_signals:false,allow_ad_personalization_signals:false});
+ window.elsKabuPlay=function(mode){
+  try{if(!['new_game','continue','restore'].includes(mode))return;
+   gtag('event','game_play_kabutoretia',{send_to:'G-PD1WJ5QZM0',game_id:'kabutoretia',play_mode:mode});
+  }catch(_analyticsError){} // Never interrupt the game.
+ };
+})();
+</script>
+
 <style>
 :root{--bg:#0b1220;--panel:#131e30;--panel2:#19263b;--line:#2b3a52;--text:#edf3fc;--muted:#9fb0c7;--gold:#f0c56a;--green:#65d6a1;--red:#ff8585;--blue:#83b8ff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#101b2c 50%,#0b1220);color:var(--text);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:15px}
@@ -1367,7 +1385,7 @@ html body #modalRoot .modalback{z-index:12001!important;position:fixed!important
     </aside>
     <main class="main" id="main"></main>
   </div>
-  <div class="footer">セーブデータはこのブラウザ内に保存されます。大切なデータはJSON書き出しで保管してください。</div>
+  <div class="footer">セーブデータはこのブラウザ内に保存されます。大切なデータはJSON書き出しで保管してください。<br>アクセス解析にGoogle Analyticsを使用しています。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">データの取り扱い</a></div>
 </div>
 <div id="modalRoot"></div>
 <script>
@@ -9450,7 +9468,7 @@ function confirmRestore(data,label){
     render();toast(rollbackVerified?"復元後の照合に失敗したため中止しました。":"危険：復元・巻き戻しに失敗しました。緊急JSONを保存してください。");return;
    }
    render();
-   modal("復旧完了","選択したデータを保存し、復元しました。ゲームは通常どおり再開できます。",[{label:"メイン画面へ",primary:true,fn:()=>{page="home";const title=document.getElementById("titleScreen");if(title)title.classList.add("hidden");render();window.scrollTo(0,0)}}]);
+   modal("復旧完了","選択したデータを保存し、復元しました。ゲームは通常どおり再開できます。",[{label:"メイン画面へ",primary:true,fn:()=>{page="home";const title=document.getElementById("titleScreen");const fromTitle=!!title&&!title.classList.contains("hidden");if(title)title.classList.add("hidden");render();window.scrollTo(0,0);if(fromTitle)window.elsKabuPlay('restore');}}]);
   }}
  ]);
  const consent=document.getElementById("v615RestoreConsent");
@@ -10831,7 +10849,7 @@ function v8311ShowNewGameSetup(){
    }
    document.getElementById('titleContinue').disabled=false;
    document.getElementById('titleContinue').style.opacity='1';
-   root.innerHTML='';enterGame();showEllNewGameIntro();
+   root.innerHTML='';enterGame();window.elsKabuPlay('new_game');showEllNewGameIntro();
   };
   let saved=false;
   try{saved=!!localStorage.getItem('kabutoretia50_v01')}
@@ -10888,6 +10906,7 @@ document.getElementById("titleContinue").onclick=()=>{
   }
   enterGame();
   succeeded=true;
+  window.elsKabuPlay('continue');
  }catch(error){
   console.error("RC186: 続きから始める処理が失敗",error);
   toast("再開処理に失敗しました。セーブデータは削除していません。");
@@ -14924,6 +14943,7 @@ function init(){
    };
    frame.appendChild(btn);
  }
+ const analyticsNotice=document.createElement('div');analyticsNotice.style.cssText='position:absolute;left:2%;right:2%;bottom:1%;font-size:clamp(9px,1.4vw,12px);line-height:1.4;text-align:center;color:#eef3fc;background:#07182cdd;border-radius:4px;padding:2px 4px;z-index:12';analyticsNotice.innerHTML='アクセス解析にGoogle Analyticsを使用しています。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">データの取り扱い</a>';frame.appendChild(analyticsNotice);
  stage.appendChild(frame);document.body.appendChild(stage);
  function sync(){stage.hidden=original.classList.contains('hidden');}
  new MutationObserver(sync).observe(original,{attributes:true,attributeFilter:['class']});sync();
@@ -15122,7 +15142,7 @@ html body #modalRoot.k50-v1012-active .modal{visibility:visible!important;pointe
     // Only now leave the title screen, after explicit confirmation and successful save.
     const stage=document.getElementById('k50RC215Stage');if(stage)stage.style.display='none';
     const title=document.getElementById('titleScreen');if(title)title.classList.add('hidden');
-    enterGame();showEllNewGameIntro();
+    enterGame();window.elsKabuPlay('new_game');showEllNewGameIntro();
    }catch(err){
     state=oldState;page=oldPage;saveBlockedByCorruption=oldBlock;
     error.textContent='新規開始エラー: '+String(err&&err.message||err);
