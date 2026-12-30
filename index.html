@@ -17,7 +17,7 @@ function gtag(){window.dataLayer.push(arguments);}
  gtag('config','G-PD1WJ5QZM0',{allow_google_signals:false,allow_ad_personalization_signals:false});
  window.elsKabuPlay=function(mode){
   try{if(!['new_game','continue','restore'].includes(mode))return;
-   gtag('event','game_play_kabutoretia',{send_to:'G-PD1WJ5QZM0',game_id:'kabutoretia',play_mode:mode});
+   gtag('event','game_play_kabutoretia',{send_to:'G-PD1WJ5QZM0',game_id:'kabutoretia',play_mode:mode});;try{if(location.protocol==='https:'&&location.hostname==='akrrx7-lgtm.github.io'&&!window['ga-disable-G-PD1WJ5QZM0'])gtag('event','els_game_play',{send_to:'G-PD1WJ5QZM0',game_name:"カブトレティア",game_id:"kabutoretia",game_category:"メインゲーム",play_action:mode==='new_game'?'start':'resume'})}catch(_){}
   }catch(_analyticsError){} // Never interrupt the game.
  };
 })();
